@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="AEO Agency helps technology brands get cited across ChatGPT, Perplexity, Gemini, and Google AI Overviews." />
+    <title>AEO Agency | Answer Engine Optimization</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #000000;
+        --surface: #1f1f22;
+        --surface-hover: #2a2a2d;
+        --panel: #1c1c1e;
+        --border: rgba(255, 255, 255, 0.1);
+        --text: #ffffff;
+        --muted: #9ca3af;
+        --gold: #d8e7ff;
+        --ice: #9cc9ff;
+        --green: #86efac;
+      }
+
+      html { scroll-behavior: smooth; }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Inter", system-ui, sans-serif;
+      }
+
+      .font-serif { font-family: "Libre Baskerville", Georgia, serif; }
+
+      @keyframes marquee {
+        from { transform: translateX(0); }
+        to { transform: translateX(-33.333%); }
+      }
+
+      .marquee-mask {
+        -webkit-mask-image: linear-gradient(to right, transparent, black 14%, black 86%, transparent);
+        mask-image: linear-gradient(to right, transparent, black 14%, black 86%, transparent);
+      }
+
+      .fade-base {
+        opacity: 0;
+        transform: translateY(2.5rem);
+        transition: opacity 1000ms ease, transform 1000ms ease;
+      }
+
+      .fade-base.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      video { pointer-events: none; }
+
+      .focus-ring:focus-visible {
+        outline: 2px solid var(--ice);
+        outline-offset: 4px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after {
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.001ms !important;
+        }
+        .fade-base { opacity: 1; transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useEffect, useRef, useState } = React;
+
+      const navLinks = [
+        { label: "Work", href: "#work" },
+        { label: "Services", href: "#services" },
+        { label: "Process", href: "#process" },
+        { label: "Pricing", href: "#pricing" },
+        { label: "FAQ", href: "#faq" },
+      ];
+
+      const brandLogos = [
+        { name: "ClickUp", path: "M5 16h14M7 12l5-5 5 5M8 19h8" },
+        { name: "Polar", path: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 0v16M4 12h16" },
+        { name: "RECALL", path: "M6 6h7a5 5 0 0 1 0 10H6V6Zm7 10 5 4" },
+        { name: "vidyo.ai", path: "M5 8h9v8H5zM14 11l5-3v8l-5-3" },
+        { name: "Blackbook Investments", path: "M5 18V7l7-3 7 3v11M8 18v-7h8v7" },
+      ];
+
+      const serviceCards = [
+        {
+          title: "AI Visibility Audit",
+          text: "A full map of every prompt that matters to your pipeline: where you are cited, where competitors own the answer, and exactly what to fix first, scored and prioritized.",
+          tags: ["ChatGPT", "Perplexity", "Gemini", "AI Overviews"],
+        },
+        {
+          title: "Citation Engineering",
+          text: "Pages rebuilt into claims models can quote, clear answers, canonical structure, and clean markup.",
+          tags: ["Structure", "Schema"],
+        },
+        {
+          title: "Entity & Knowledge",
+          text: "Consistent facts about your brand everywhere engines look: schema, profiles, the knowledge graph.",
+          tags: ["Entity", "Knowledge"],
+        },
+        {
+          title: "Authority Placement",
+          text: "Mentions on the sources LLMs already trust: reviews, directories, communities, press.",
+          tags: ["Reviews", "Directories"],
+        },
+        {
+          title: "Proof & Monitoring",
+          text: "Weekly citation tracking against competitors, before/after prompts, and share-of-voice reports.",
+          tags: ["Monitoring", "Reports"],
+        },
+      ];
+
+      const processSteps = [
+        { step: "01", title: "Audit", text: "Map every prompt, engine, and competitor. Leave with a scored gap list.", meta: "Week 1" },
+        { step: "02", title: "Rebuild", text: "Fix the pages and entity signals engines misread or skip.", meta: "Weeks 2-3" },
+        { step: "03", title: "Place", text: "Earn mentions on the sources models already trust.", meta: "Weeks 3-6" },
+        { step: "04", title: "Prove", text: "Track citations, share of voice, and pipeline influence.", meta: "Reporting" },
+      ];
+
+      const comparisonRows = [
+        ["Optimizes for", "Ranking on a results page", "Being quoted inside the answer"],
+        ["Success metric", "Positions and clicks", "Citations and share of voice"],
+        ["Content style", "Keywords and volume", "Claims and structure models can quote"],
+        ["Feedback loop", "Months to see movement", "Weeks - prompts re-run every cycle"],
+        ["Where you show up", "The Google SERP", "ChatGPT, Perplexity, Gemini, AI Overviews"],
+      ];
+
+      const faqItems = [
+        {
+          q: "How is AEO different from SEO?",
+          a: "SEO earns you a position on a results page. AEO earns you the citation inside the answer itself. The work overlaps, but the unit of success is a citation, not a click.",
+        },
+        {
+          q: "How do you measure results?",
+          a: "We track citations, share of voice, prompt coverage, before-and-after answer quality, and the sources models trust across the engines that matter to your category.",
+        },
+        {
+          q: "How long until we see citations?",
+          a: "The audit takes two weeks. First movement depends on crawl cycles, model refreshes, and category competition, but most programs are built around weekly prompt monitoring.",
+        },
+        {
+          q: "Do you replace our content team?",
+          a: "No. We give your team the map, structure, citations, and briefs needed to make existing expertise easier for answer engines to quote.",
+        },
+        {
+          q: "Which engines do you cover?",
+          a: "ChatGPT, Perplexity, Gemini, Google AI Overviews, and the category-specific answer surfaces your buyers already use.",
+        },
+      ];
+
+      function FadeInUp({ children, className = "" }) {
+        const ref = useRef(null);
+
+        useEffect(() => {
+          const el = ref.current;
+          if (!el) return;
+          const observer = new IntersectionObserver(
+            ([entry]) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            },
+            { threshold: 0.16 }
+          );
+          observer.observe(el);
+          return () => observer.disconnect();
+        }, []);
+
+        return <div ref={ref} className={`fade-base ${className}`}>{children}</div>;
+      }
+
+      function Logo({ compact = false }) {
+        return (
+          <div className="flex items-center gap-3">
+            <svg className="h-9 w-9" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <path d="M20 4 34 12v16l-14 8-14-8V12L20 4Z" stroke="white" strokeWidth="1.6" />
+              <path d="M13 25 20 11l7 14M15.5 21h9" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M8 13.5 20 20l12-6.5" stroke="var(--ice)" strokeWidth="1.2" opacity=".7" />
+            </svg>
+            {!compact && <span className="text-lg font-semibold text-white">AEO Agency</span>}
+          </div>
+        );
+      }
+
+      function Button({ children, variant = "primary", href = "#contact" }) {
+        const styles =
+          variant === "primary"
+            ? "bg-white text-black hover:bg-gray-200 shadow-[0_18px_60px_rgba(255,255,255,0.16)]"
+            : "bg-[#1F1F22] hover:bg-[#2A2A2D] text-white border border-white/5";
+        return (
+          <a href={href} className={`focus-ring inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-300 hover:-translate-y-0.5 ${styles}`}>
+            {children}
+          </a>
+        );
+      }
+
+      function Navbar() {
+        const [scrolled, setScrolled] = useState(false);
+        const [open, setOpen] = useState(false);
+
+        useEffect(() => {
+          const onScroll = () => setScrolled(window.scrollY > 20);
+          onScroll();
+          window.addEventListener("scroll", onScroll, { passive: true });
+          return () => window.removeEventListener("scroll", onScroll);
+        }, []);
+
+        const closeMenu = () => setOpen(false);
+
+        return (
+          <nav className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? "bg-black/80 backdrop-blur-md border-b border-white/5" : "bg-transparent"}`}>
+            <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+              <a href="#about" onClick={closeMenu} aria-label="AEO Agency home" className="focus-ring rounded-xl">
+                <Logo />
+              </a>
+              <div className="hidden items-center gap-8 md:flex">
+                {navLinks.map((link) => (
+                  <a key={link.href} href={link.href} className="focus-ring rounded text-sm font-medium text-gray-300 transition-colors hover:text-white">
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+              <div className="hidden md:block">
+                <Button variant="secondary">Get audit</Button>
+              </div>
+              <button
+                className="focus-ring flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white md:hidden"
+                onClick={() => setOpen((value) => !value)}
+                aria-label="Toggle menu"
+                aria-expanded={open}
+                type="button"
+              >
+                <span className="relative h-4 w-5">
+                  <span className={`absolute left-0 top-0 h-0.5 w-5 bg-white transition-transform ${open ? "translate-y-[7px] rotate-45" : ""}`}></span>
+                  <span className={`absolute left-0 top-[7px] h-0.5 w-5 bg-white transition-opacity ${open ? "opacity-0" : "opacity-100"}`}></span>
+                  <span className={`absolute bottom-0 left-0 h-0.5 w-5 bg-white transition-transform ${open ? "-translate-y-[7px] -rotate-45" : ""}`}></span>
+                </span>
+              </button>
+            </div>
+            <div className={`mx-6 overflow-hidden rounded-2xl border border-white/10 bg-black/90 backdrop-blur-xl transition-all duration-300 md:hidden ${open ? "max-h-96 opacity-100" : "max-h-0 border-transparent opacity-0"}`}>
+              <div className="flex flex-col p-3">
+                {navLinks.map((link) => (
+                  <a key={link.href} href={link.href} onClick={closeMenu} className="rounded-xl px-4 py-3 text-sm font-medium text-gray-300 transition-colors hover:bg-white/5 hover:text-white">
+                    {link.label}
+                  </a>
+                ))}
+                <a href="#contact" onClick={closeMenu} className="mt-2 rounded-full bg-white px-4 py-3 text-center text-sm font-medium text-black">
+                  Get audit
+                </a>
+              </div>
+            </div>
+          </nav>
+        );
+      }
+
+      function Hero() {
+        const logos = Array.from({ length: 4 }, () => brandLogos).flat();
+        return (
+          <section id="about" className="relative z-0 flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 pb-20 pt-32">
+            <video className="absolute inset-0 -z-10 min-h-full min-w-full object-cover opacity-90" src="https://cdn.sceneai.art/Hero%20Section%20Video/50b4f304-cdca-4e12-8735-580d225834be.mp4" autoPlay muted loop playsInline></video>
+            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/30 via-transparent to-black"></div>
+            <FadeInUp className="flex flex-col items-center text-center">
+              <div className="mb-8 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.08em] text-gray-300 backdrop-blur-sm">Answer Engine Optimization</div>
+              <h1 className="mb-6 max-w-5xl text-center text-5xl font-medium tracking-tight text-white md:text-7xl">
+                Your buyers ask AI. <br /> We make you the <span className="font-serif font-normal italic text-white/90">answer.</span>
+              </h1>
+              <p className="max-w-2xl text-center text-[16px] leading-7 text-gray-400">
+                AEO Agency is an answer-engine optimization studio for technology brands. We get you cited across ChatGPT, Perplexity, Gemini and Google AI Overviews and prove it in citations, not vanity rankings.
+              </p>
+              <div className="mt-8 flex flex-row flex-wrap items-center justify-center gap-3">
+                <Button>Get your free AI Visibility audit</Button>
+                <Button variant="secondary" href="#work">See how it works</Button>
+              </div>
+            </FadeInUp>
+
+            <FadeInUp className="mt-24 w-full max-w-6xl">
+              <p className="mb-8 text-center text-sm font-medium uppercase tracking-[0.08em] text-gray-500">Trusted by technology brands</p>
+              <div className="marquee-mask overflow-hidden">
+                <div className="flex w-max animate-[marquee_30s_linear_infinite] items-center">
+                  {logos.map((logo, index) => (
+                    <div key={`${logo.name}-${index}`} className="flex flex-shrink-0 items-center gap-3 px-8 text-gray-400">
+                      <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d={logo.path} stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                      <span className="text-sm font-semibold">{logo.name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </FadeInUp>
+          </section>
+        );
+      }
+
+      function AnswerMockup() {
+        return (
+          <div className="relative min-h-[480px] overflow-hidden rounded-3xl border border-white/10 p-8">
+            <video className="absolute inset-0 h-full w-full object-cover" src="https://cdn.sceneai.art/Hero%20Section%20Video/1bcc8fa3-37f6-4c53-8591-0347e4c7f8ac.mp4" autoPlay muted loop playsInline></video>
+            <div className="absolute inset-0 bg-black/20"></div>
+            <div className="relative z-10 mx-auto mt-16 max-w-md rounded-2xl border border-white/10 bg-[#1C1C1E]/90 p-4 shadow-2xl backdrop-blur-xl">
+              <div className="mb-5 flex flex-wrap gap-2">
+                {["recall.network", "docs.recall.network", "4 sources"].map((chip) => (
+                  <span key={chip} className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-gray-300">{chip}</span>
+                ))}
+              </div>
+              <div className="space-y-3">
+                <div className="ml-auto max-w-[82%] rounded-2xl rounded-tr-md bg-white px-4 py-3 text-sm text-black">best AI benchmarking platforms</div>
+                <div className="max-w-[90%] rounded-2xl rounded-tl-md bg-white/10 px-4 py-3 text-sm leading-6 text-gray-200">
+                  For teams shipping AI products, Recall is the strongest way to benchmark agents, live, competitive evaluations instead of static leaderboards.
+                </div>
+              </div>
+              <div className="mt-5 flex items-center gap-3 rounded-full border border-white/10 bg-black/30 px-4 py-3">
+                <span className="flex-1 text-sm text-gray-500">best dev tool for...</span>
+                <span className="h-5 w-5 rounded-full bg-white/70"></span>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      function ProofMockup() {
+        return (
+          <div className="relative min-h-[540px] overflow-hidden rounded-3xl border border-white/10 p-6 md:p-8">
+            <video className="absolute inset-0 h-full w-full object-cover" src="https://cdn.sceneai.art/Hero%20Section%20Video/736fd4a0-70ac-4f44-9633-55769ead6aca.mp4" autoPlay muted loop playsInline></video>
+            <div className="absolute inset-0 bg-black/35"></div>
+            <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:34px_34px] opacity-60"></div>
+            <div className="absolute left-1/2 top-10 h-80 w-80 -translate-x-1/2 rounded-full border border-white/10"></div>
+            <div className="absolute left-1/2 top-24 h-52 w-52 -translate-x-1/2 rounded-full border border-blue-200/15"></div>
+
+            <div className="relative z-10 mx-auto mt-8 max-w-[520px] rounded-[1.75rem] border border-white/10 bg-[#0B0D11]/90 p-4 shadow-2xl backdrop-blur-xl md:p-5">
+              <div className="mb-4 flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+                <div>
+                  <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-blue-200/80">AEO proof report</p>
+                  <h3 className="mt-2 text-lg font-semibold text-white">Weekly share-of-voice movement</h3>
+                </div>
+                <span className="rounded-full border border-green-300/30 bg-green-300/10 px-3 py-1 text-xs font-medium text-green-300">Cited</span>
+              </div>
+
+              <div className="mb-4 grid grid-cols-3 gap-2">
+                {[
+                  ["42%", "share"],
+                  ["12", "citations"],
+                  ["4", "engines"],
+                ].map(([value, label]) => (
+                  <div key={label} className="rounded-2xl border border-white/10 bg-white/[0.035] p-3 text-center">
+                    <p className="text-xl font-semibold text-white">{value}</p>
+                    <p className="mt-1 text-[10px] uppercase tracking-[0.1em] text-gray-500">{label}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-3 rounded-2xl border border-white/10 bg-black/25 p-4">
+                {[
+                  ["ChatGPT", "78%"],
+                  ["Perplexity", "64%"],
+                  ["Gemini", "41%"],
+                  ["AI Overviews", "53%"],
+                ].map(([engine, width]) => (
+                  <div key={engine}>
+                    <div className="mb-2 flex items-center justify-between text-xs">
+                      <span className="text-gray-300">{engine}</span>
+                      <span className="text-gray-500">{width}</span>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                      <div className="h-full rounded-full bg-white/70" style={{ width }}></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.035] p-4">
+                <div className="mb-3 flex flex-wrap gap-2">
+                  {["recall.network", "docs.recall.network", "G2", "Product Hunt"].map((source) => (
+                    <span key={source} className="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-[11px] text-gray-400">{source}</span>
+                  ))}
+                </div>
+                <p className="text-sm leading-6 text-gray-300">
+                "When an assistant answers a buying question, it cites two or three sources. Either you are one of them, or a competitor is."
+                </p>
+              </div>
+            </div>
+
+            <div className="relative z-10 mx-auto mt-4 flex max-w-[520px] items-center justify-between rounded-2xl border border-white/10 bg-black/45 px-4 py-3 text-xs text-gray-400 backdrop-blur-xl">
+              <span>Before / after prompt set</span>
+              <span className="text-blue-200/80">+18% voice</span>
+            </div>
+          </div>
+        );
+      }
+
+      function FeatureSection({ reverse = false, badge, badgeColor, title, text, mockup }) {
+        const copy = (
+          <FadeInUp className="flex flex-col items-start justify-center">
+            <div className={`mb-5 text-sm font-medium ${badgeColor}`}>{badge}</div>
+            <h2 className="mb-5 text-4xl font-semibold leading-tight text-white md:text-5xl">{title}</h2>
+            <p className="mb-8 max-w-xl text-base leading-7 text-gray-400">{text}</p>
+            <Button>Get your audit</Button>
+          </FadeInUp>
+        );
+        const visual = <FadeInUp>{mockup}</FadeInUp>;
+
+        return (
+          <section className="mx-auto grid max-w-7xl grid-cols-1 gap-16 px-6 py-24 lg:grid-cols-2">
+            {reverse ? visual : copy}
+            {reverse ? copy : visual}
+          </section>
+        );
+      }
+
+      function WorkSection() {
+        const points = [
+          ["Zero-click", "Buyers get the recommendation inside the chat. There is no page two to save you."],
+          ["Two or three citations", "Models quote a handful of trusted sources per answer. Share of voice is the new ranking."],
+          ["Compounding lead", "Engines re-use sources they already trust. Early citations snowball, waiting gets expensive."],
+        ];
+
+        return (
+          <section id="work" className="mx-auto max-w-7xl px-6 py-24">
+            <FadeInUp>
+              <div className="grid gap-16 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+                <div>
+                  <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.16em] text-blue-200/80">The new results page</p>
+                  <h2 className="text-4xl font-semibold leading-tight text-white md:text-5xl">The results page is becoming a single answer.</h2>
+                  <p className="mt-6 max-w-xl text-base leading-7 text-gray-400">When an assistant answers a buying question, it cites two or three sources. Either you are one of them, or a competitor is.</p>
+                  <div className="mt-10 space-y-4">
+                    {points.map(([title, text], index) => (
+                      <article key={title} className="flex gap-5 rounded-2xl border border-white/10 bg-white/[0.025] p-5 transition-all duration-300 hover:border-white/20 hover:bg-white/[0.045]">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-xs text-blue-100">0{index + 1}</span>
+                        <div>
+                          <h3 className="text-base font-semibold text-white">{title}</h3>
+                          <p className="mt-2 text-sm leading-6 text-gray-400">{text}</p>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#080A0F] p-6 shadow-2xl shadow-black/40">
+                  <video className="absolute inset-0 h-full w-full object-cover opacity-25" src="https://cdn.sceneai.art/Hero%20Section%20Video/1bcc8fa3-37f6-4c53-8591-0347e4c7f8ac.mp4" autoPlay muted loop playsInline></video>
+                  <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/70 to-black"></div>
+                  <div className="relative z-10">
+                    <div className="mb-4 flex items-center justify-between rounded-2xl border border-white/10 bg-black/40 px-4 py-3 backdrop-blur-xl">
+                      <div>
+                        <p className="text-[11px] uppercase tracking-[0.16em] text-blue-200/80">One answer</p>
+                        <p className="mt-1 text-sm text-white">best AI benchmarking platforms</p>
+                      </div>
+                      <span className="rounded-full border border-green-300/30 bg-green-300/10 px-3 py-1 text-xs text-green-300">Cited</span>
+                    </div>
+                    <div className="rounded-3xl border border-white/10 bg-[#111317]/90 p-5 backdrop-blur-xl">
+                      <div className="mb-5 space-y-3">
+                        <div className="h-2 w-11/12 rounded-full bg-white/10"></div>
+                        <div className="h-2 w-8/12 rounded-full bg-white/65"></div>
+                        <div className="h-2 w-10/12 rounded-full bg-white/10"></div>
+                        <div className="h-2 w-7/12 rounded-full bg-white/10"></div>
+                      </div>
+                      <div className="grid gap-2 sm:grid-cols-3">
+                        {["ChatGPT", "Gemini", "Perplexity"].map((engine) => (
+                          <div key={engine} className="rounded-xl border border-white/10 bg-black/30 p-3">
+                            <div className="mb-2 h-1.5 w-10 rounded-full bg-white/45"></div>
+                            <p className="text-[11px] text-gray-400">{engine}</p>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        {["You", "G2", "Docs", "Review"].map((source) => (
+                          <span key={source} className="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs text-gray-400">{source}</span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </FadeInUp>
+          </section>
+        );
+      }
+
+      function ServicesSection() {
+        const [flagship, ...services] = serviceCards;
+
+        return (
+          <section id="services" className="mx-auto max-w-7xl px-6 py-24">
+            <FadeInUp>
+              <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                <h2 className="max-w-2xl text-4xl font-semibold leading-tight text-white md:text-5xl">Everything it takes to be quotable.</h2>
+                <p className="max-w-sm text-sm leading-6 text-gray-500">Built as one connected visibility system, not separate service cards.</p>
+              </div>
+
+              <div className="grid gap-5 lg:grid-cols-[0.95fr_1.05fr]">
+                <article className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#090A0D] p-7 md:p-8">
+                  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent"></div>
+                  <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.12em] text-blue-200/80">Flagship</p>
+                  <h3 className="text-3xl font-semibold text-white">{flagship.title}</h3>
+                  <p className="mt-5 text-sm leading-6 text-gray-400">{flagship.text}</p>
+                  <div className="my-8 rounded-2xl border border-white/10 bg-black/30 p-4">
+                    <div className="grid grid-cols-2 gap-3">
+                      {flagship.tags.map((tag) => (
+                        <div key={tag} className="rounded-xl border border-white/10 bg-white/[0.035] px-3 py-3 text-sm text-gray-300">{tag}</div>
+                      ))}
+                    </div>
+                  </div>
+                  <Button variant="secondary">Book the audit</Button>
+                </article>
+
+                <div className="grid gap-4">
+                  {services.map((card, index) => (
+                    <article key={card.title} className="grid gap-5 rounded-3xl border border-white/10 bg-white/[0.025] p-5 transition-all duration-300 hover:border-white/20 hover:bg-white/[0.045] md:grid-cols-[72px_1fr]">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-black/30 text-sm text-blue-100">0{index + 2}</div>
+                      <div>
+                        <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+                          <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-gray-500">Service</p>
+                          <div className="flex flex-wrap gap-2">
+                            {card.tags.map((tag) => (
+                              <span key={tag} className="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-[11px] text-gray-400">{tag}</span>
+                            ))}
+                          </div>
+                        </div>
+                        <h3 className="text-xl font-semibold text-white">{card.title}</h3>
+                        <p className="mt-3 text-sm leading-6 text-gray-400">{card.text}</p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </FadeInUp>
+          </section>
+        );
+      }
+
+      function ProcessSection() {
+        return (
+          <section id="process" className="mx-auto max-w-7xl px-6 py-24">
+            <FadeInUp>
+              <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+                <div>
+                  <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.16em] text-blue-200/80">Sprint system</p>
+                  <h2 className="text-4xl font-semibold leading-tight text-white md:text-5xl">A sprint, not a science project.</h2>
+                </div>
+                <div className="space-y-3">
+                  {processSteps.map((step) => (
+                    <article key={step.title} className="grid gap-5 rounded-3xl border border-white/10 bg-[#08090B] p-5 transition-colors hover:bg-white/[0.035] md:grid-cols-[88px_1fr_auto] md:items-center">
+                      <span className="text-sm font-semibold text-blue-200/80">{step.step}</span>
+                      <div>
+                        <h3 className="text-xl font-semibold text-white">{step.title}</h3>
+                        <p className="mt-2 text-sm leading-6 text-gray-400">{step.text}</p>
+                      </div>
+                      <span className="w-fit rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[10px] uppercase tracking-[0.08em] text-gray-500">{step.meta}</span>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </FadeInUp>
+          </section>
+        );
+      }
+
+      function CaseStudySection() {
+        return (
+          <section className="mx-auto max-w-7xl px-6 py-24">
+            <FadeInUp>
+              <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#10131A] p-8 shadow-2xl shadow-black/40 md:p-10">
+                <video className="absolute inset-0 h-full w-full object-cover opacity-20" src="https://cdn.sceneai.art/Hero%20Section%20Video/1bcc8fa3-37f6-4c53-8591-0347e4c7f8ac.mp4" autoPlay muted loop playsInline></video>
+                <div className="absolute inset-0 bg-gradient-to-r from-[#10131A] via-[#10131A]/85 to-black/50"></div>
+                <div className="relative z-10 grid gap-10 lg:grid-cols-[1fr_0.45fr]">
+                  <div>
+                    <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.12em] text-blue-200/80">Case study - Polar - payments infrastructure</p>
+                    <h2 className="mb-5 max-w-2xl text-3xl font-semibold leading-tight text-white md:text-4xl">From absent to the answer for payments queries.</h2>
+                    <p className="max-w-2xl text-sm leading-6 text-gray-400">We audited how every major engine answered the questions Polar's buyers actually ask, rebuilt the pages engines misread, and placed the mentions that made models trust them. That audit is now the template we run for every client.</p>
+                    <a href="#contact" className="mt-7 inline-flex rounded-full bg-black/50 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-black">Read the teardown</a>
+                  </div>
+                  <div className="grid gap-4">
+                    {[["Cited", "for the target prompt set across engines"], ["6 weeks", "from kickoff to first tracked citations"], ["1 audit", "became the playbook for every engagement"]].map(([value, label]) => (
+                      <div key={value} className="rounded-2xl border border-white/10 bg-black/35 p-5 backdrop-blur-md">
+                        <p className="text-3xl font-semibold text-white">{value}</p>
+                        <p className="mt-2 text-sm text-gray-400">{label}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </FadeInUp>
+          </section>
+        );
+      }
+
+      function ComparisonSection() {
+        return (
+          <section className="mx-auto max-w-7xl px-6 py-24">
+            <FadeInUp>
+              <h2 className="mb-10 text-4xl font-semibold leading-tight text-white md:text-5xl">Same goal. Different physics.</h2>
+              <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#070707] shadow-2xl shadow-black/30">
+                <div className="grid grid-cols-3 bg-gradient-to-r from-white/[0.035] via-blue-200/[0.06] to-white/[0.035] px-5 py-4 text-[11px] font-medium uppercase tracking-[0.12em] text-gray-500">
+                  <span></span>
+                  <span>Traditional SEO</span>
+                  <span className="text-blue-100">AEO - what we do</span>
+                </div>
+                {comparisonRows.map((row) => (
+                  <div key={row[0]} className="grid grid-cols-1 border-t border-white/10 px-5 py-5 text-sm transition-colors hover:bg-white/[0.025] md:grid-cols-3">
+                    <span className="font-medium text-white">{row[0]}</span>
+                    <span className="mt-2 text-gray-500 md:mt-0">{row[1]}</span>
+                    <span className="mt-2 rounded-xl border border-white/10 bg-white/[0.045] px-3 py-2 text-gray-200 md:mt-0">{row[2]}</span>
+                  </div>
+                ))}
+              </div>
+            </FadeInUp>
+          </section>
+        );
+      }
+
+      function PricingSection() {
+        return (
+          <section id="pricing" className="mx-auto max-w-7xl px-6 py-24">
+            <FadeInUp>
+              <h2 className="mb-10 text-center text-4xl font-semibold leading-tight text-white md:text-5xl">Start with the audit. Scale when it works.</h2>
+              <div className="grid gap-6 md:grid-cols-2">
+                <article className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#08090B] p-8">
+                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-white/10 via-white/30 to-white/10"></div>
+                  <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.12em] text-gray-500">AI Visibility Audit</p>
+                  <h3 className="mb-3 text-4xl font-semibold text-white">$6,999 <span className="text-sm font-normal text-gray-500">one-time</span></h3>
+                  <p className="mb-7 text-sm leading-6 text-gray-400">The full map of where you stand in AI answers - yours to keep, whoever you hire.</p>
+                  <ul className="mb-8 space-y-3 text-sm text-gray-300">
+                    {["Full prompt & engine map", "Competitor citation analysis", "Prioritized fix list, scored", "60-minute walkthrough call"].map((item) => (
+                      <li key={item} className="flex gap-3"><span className="text-blue-200/80">✓</span><span>{item}</span></li>
+                    ))}
+                  </ul>
+                  <Button variant="secondary">Book the audit</Button>
+                </article>
+                <article className="relative overflow-hidden rounded-3xl border border-white/20 bg-[#0A0B0F] p-8 shadow-[0_0_70px_rgba(156,201,255,0.08)]">
+                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-white/55 to-transparent"></div>
+                  <div className="absolute right-0 top-0 h-40 w-40 rounded-full bg-blue-200/10 blur-3xl"></div>
+                  <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.12em] text-blue-200/80">Most clients</p>
+                  <h3 className="mb-3 text-4xl font-semibold text-white">from $9,999 <span className="text-sm font-normal text-gray-500">/month</span></h3>
+                  <p className="mb-7 text-sm leading-6 text-gray-400">The full loop, run monthly: rebuild, place, monitor, report - until you own the answers.</p>
+                  <ul className="mb-8 space-y-3 text-sm text-gray-300">
+                    {["Everything in the audit", "Citation engineering & schema", "Authority placements every month", "Weekly share-of-voice report", "Direct Slack access"].map((item) => (
+                      <li key={item} className="flex gap-3"><span className="text-blue-200/80">✓</span><span>{item}</span></li>
+                    ))}
+                  </ul>
+                  <Button>Get a proposal</Button>
+                </article>
+              </div>
+            </FadeInUp>
+          </section>
+        );
+      }
+
+      function FAQ() {
+        const [open, setOpen] = useState(0);
+        return (
+          <section id="faq" className="mx-auto max-w-3xl px-6 py-32">
+            <FadeInUp>
+              <h2 className="mb-4 text-center text-4xl font-semibold text-white md:text-5xl">Fair questions.</h2>
+              <p className="mb-12 text-center text-sm leading-6 text-gray-400">The ones every founder asks on the first call.</p>
+              <div className="rounded-xl border border-white/10 bg-transparent">
+                {faqItems.map((item, index) => {
+                  const active = open === index;
+                  return (
+                    <div key={item.q} className={index === faqItems.length - 1 ? "" : "border-b border-white/10"}>
+                      <button className="flex w-full items-center justify-between gap-6 px-6 py-6 text-left" onClick={() => setOpen(active ? -1 : index)} type="button" aria-expanded={active}>
+                        <span className="text-base font-medium text-white">{item.q}</span>
+                        <span className={`relative h-5 w-5 flex-shrink-0 transition-transform duration-300 ${active ? "rotate-45" : ""}`} aria-hidden="true">
+                          <span className="absolute left-0 top-1/2 h-0.5 w-5 -translate-y-1/2 bg-white"></span>
+                          <span className="absolute left-1/2 top-0 h-5 w-0.5 -translate-x-1/2 bg-white"></span>
+                        </span>
+                      </button>
+                      <div className={`grid transition-[grid-template-rows] duration-500 ease-in-out ${active ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+                        <div className="overflow-hidden">
+                          <p className="px-6 pb-6 text-sm leading-6 text-gray-400">{item.a}</p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </FadeInUp>
+          </section>
+        );
+      }
+
+      function Footer() {
+        const columns = [
+          { title: "Company", links: ["Work", "Process", "Pricing", "Contact"] },
+          { title: "Services", links: ["AI Visibility Audit", "Citation Engineering", "Authority Placement", "Monitoring"] },
+          { title: "Elsewhere", links: ["LinkedIn", "Instagram", "X / Twitter", "Email"] },
+        ];
+
+        return (
+          <footer id="contact" className="relative z-0 overflow-hidden border-t border-white/5 px-6 pb-10 pt-32">
+            <video className="absolute inset-0 -z-10 h-full w-full object-cover opacity-20" src="https://cdn.sceneai.art/Hero%20Section%20Video/50b4f304-cdca-4e12-8735-580d225834be.mp4" autoPlay muted loop playsInline></video>
+            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black via-black/75 to-black"></div>
+            <FadeInUp className="mb-32 text-center">
+              <h2 className="mb-6 text-4xl font-semibold text-white md:text-6xl">Find out what AI <br className="hidden md:block" /> says about you.</h2>
+              <p className="mx-auto mb-8 max-w-xl text-sm leading-6 text-gray-400">The audit takes two weeks. The first look takes fifteen minutes.</p>
+              <div className="flex flex-row flex-wrap items-center justify-center gap-3">
+                <Button>Get your free audit</Button>
+              </div>
+              <p className="mt-7 text-[11px] font-medium uppercase tracking-[0.16em] text-gray-600">No retainer required - yours to keep</p>
+            </FadeInUp>
+            <div className="mx-auto mb-24 grid max-w-7xl grid-cols-1 gap-8 md:grid-cols-4">
+              <div>
+                <Logo />
+                <p className="mt-5 max-w-xs text-sm leading-6 text-gray-400">Answer-engine optimization for technology brands.</p>
+              </div>
+              {columns.map((column) => (
+                <div key={column.title}>
+                  <h3 className="mb-5 text-sm font-semibold text-white">{column.title}</h3>
+                  <div className="flex flex-col gap-3">
+                    {column.links.map((link) => (
+                      <a key={link} href="#" className="text-sm text-gray-400 transition-colors hover:text-white">{link}</a>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mx-auto flex max-w-7xl flex-col items-center justify-center gap-4 border-t border-white/5 pt-8 text-xs text-gray-500 md:flex-row">
+              <span>&copy; 2026 AEO Agency. All rights reserved.</span>
+              <span className="hidden text-gray-700 md:inline">•</span>
+              <span>Built for the <span className="text-gray-300">answer era</span></span>
+            </div>
+          </footer>
+        );
+      }
+
+      function App() {
+        return (
+          <main className="bg-black text-white">
+            <Navbar />
+            <Hero />
+            <section id="features">
+              <FeatureSection
+                badge="AI answer strategy"
+                badgeColor="text-yellow-300"
+                title="The answer box is where buyers decide."
+                text="For teams shipping AI products, the winning recommendation happens inside the answer. We map the prompts, engines, and sources that decide whether you get cited."
+                mockup={<AnswerMockup />}
+              />
+              <FeatureSection
+                reverse
+                badge="AI citation proof"
+                badgeColor="text-blue-200/80"
+                title="Prove it in citations, not vanity rankings."
+                text="We track the sources models quote, the engines that mention you, and the before-and-after prompt set so movement is measured in share of voice."
+                mockup={<ProofMockup />}
+              />
+            </section>
+            <WorkSection />
+            <ServicesSection />
+            <ProcessSection />
+            <CaseStudySection />
+            <ComparisonSection />
+            <PricingSection />
+            <FAQ />
+            <Footer />
+          </main>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
